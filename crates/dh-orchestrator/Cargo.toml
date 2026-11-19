@@ -1,0 +1,38 @@
+[package]
+name = "dh-orchestrator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+
+[dependencies]
+dh-core = { path = "../dh-core" }
+dh-agent = { path = "../dh-agent" }
+dh-distill = { path = "../dh-distill" }
+dh-exec = { path = "../dh-exec" }
+dh-fuzz = { path = "../dh-fuzz" }
+dh-race = { path = "../dh-race" }
+dh-recon = { path = "../dh-recon" }
+dh-report = { path = "../dh-report" }
+dh-verify = { path = "../dh-verify" }
+dh-graph = { path = "../dh-graph" }
+dh-llm = { path = "../dh-llm" }
+dh-store = { path = "../dh-store" }
+dh-tools = { path = "../dh-tools" }
+base64.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hex.workspace = true
+hmac.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+url.workspace = true
+uuid.workspace = true

@@ -1,0 +1,40 @@
+{
+  "name": "vulnlab-cart",
+  "base_url": "http://127.0.0.1:8088",
+  "state_url": "/cart/state",
+  "reset_url": "/cart/reset",
+  "initial_state": "empty",
+  "max_depth": 3,
+  "max_sequences": 40,
+  "max_requests": 300,
+  "actions": {
+    "add": {
+      "method": "POST",
+      "url": "/cart/add",
+      "headers": [["content-type", "application/x-www-form-urlencoded"]],
+      "body": "price=10&qty=1"
+    },
+    "coupon": {
+      "method": "POST",
+      "url": "/cart/coupon",
+      "headers": [["content-type", "application/x-www-form-urlencoded"]],
+      "body": "code=SAVE10"
+    },
+    "pay": {
+      "method": "POST",
+      "url": "/cart/pay"
+    }
+  },
+  "transitions": [
+    { "from": "empty", "action": "add", "to": "has_items" },
+    { "from": "has_items", "action": "add", "to": "has_items" },
+    { "from": "has_items", "action": "coupon", "to": "has_items" },
+    { "from": "has_items", "action": "pay", "to": "paid" },
+    { "from": "empty", "action": "pay", "to": "paid" }
+  ],
+  "invariants": [
+    { "name": "total_non_negative", "path": "total", "op": "ge", "value": 0 },
+    { "name": "no_payment_without_items", "path": "paid_without_items", "op": "eq", "value": 0 },
+    { "name": "single_payment", "path": "paid", "op": "le", "value": 1 }
+  ]
+}

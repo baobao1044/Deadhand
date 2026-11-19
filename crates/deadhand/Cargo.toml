@@ -1,0 +1,36 @@
+[package]
+name = "deadhand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+
+[[bin]]
+name = "deadhand"
+path = "src/main.rs"
+
+[features]
+default = ["ui"]
+ui = ["dep:dh-ui"]
+
+[dependencies]
+dh-agent = { path = "../dh-agent" }
+dh-core = { path = "../dh-core" }
+dh-distill = { path = "../dh-distill" }
+dh-exec = { path = "../dh-exec" }
+dh-fsm = { path = "../dh-fsm" }
+dh-llm = { path = "../dh-llm" }
+dh-orchestrator = { path = "../dh-orchestrator" }
+dh-race = { path = "../dh-race" }
+dh-report = { path = "../dh-report" }
+dh-store = { path = "../dh-store" }
+dh-ui = { path = "../dh-ui", optional = true }
+dh-tools = { path = "../dh-tools" }
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+url.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

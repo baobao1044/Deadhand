@@ -1,0 +1,17 @@
+[package]
+name = "dh-graph"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+
+[dependencies]
+dh-core = { path = "../dh-core" }
+dh-store = { path = "../dh-store" }
+chrono.workspace = true
+petgraph.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true

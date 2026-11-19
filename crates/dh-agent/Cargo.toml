@@ -1,0 +1,26 @@
+[package]
+name = "dh-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+
+[dependencies]
+dh-core = { path = "../dh-core" }
+dh-distill = { path = "../dh-distill" }
+dh-llm = { path = "../dh-llm" }
+dh-store = { path = "../dh-store" }
+dh-tools = { path = "../dh-tools" }
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+chrono.workspace = true
+dh-exec = { path = "../dh-exec" }
+tokio-util.workspace = true

@@ -1,0 +1,73 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dh-core",
+    "crates/dh-store",
+    "crates/dh-exec",
+    "crates/dh-distill",
+    "crates/dh-llm",
+    "crates/dh-tools",
+    "crates/dh-agent",
+    "crates/dh-orchestrator",
+    "crates/dh-race",
+    "crates/dh-recon",
+    "crates/dh-fsm",
+    "crates/dh-fuzz",
+    "crates/dh-graph",
+    "crates/dh-verify",
+    "crates/dh-report",
+    "crates/dh-ui",
+    "crates/deadhand",
+    "fixtures/vulnlab",
+]
+default-members = ["crates/deadhand"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "Deadhand — native deterministic security audit engine"
+
+[workspace.dependencies]
+anyhow = "1"
+async-trait = "0.1"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+futures = "0.3"
+hex = "0.4"
+hmac = "0.12"
+ipnet = { version = "2", features = ["serde"] }
+parking_lot = "0.12"
+petgraph = "0.8"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "http2", "charset", "cookies"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+scraper = "0.24"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+url = { version = "2", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# Benchmark/build profile: no debuginfo and no LTO keeps rustc and the linker
+# well below the Windows commit limit on this machine. The scanner is
+# network-bound, so opt-level 1 is sufficient.
+[profile.bench]
+opt-level = 1
+debug = 0
+lto = false
+codegen-units = 32
+incremental = false
+strip = "debuginfo"

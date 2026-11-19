@@ -1,0 +1,70 @@
+[llm]
+base_url = "http://127.0.0.1:20128/v1"
+model = "cw-ds41-1usd"
+api_key_env = "DEADHAND_API_KEY"
+temperature = 0.2
+max_tokens = 8192
+context_tokens = 128000
+native_tools = true
+timeout_secs = 120
+max_retries = 3
+
+[engagement]
+mode = "supervised"
+max_parallel_agents = 4
+max_requests_per_second = 5
+budget_tokens = 20000000
+budget_usd = 20.0
+budget_wall_secs = 7200
+max_agent_steps = 20
+
+[executor]
+shell = "auto"
+command_timeout_secs = 120
+max_output_bytes = 1000000
+
+[fuzz]
+concurrency = 16
+requests_per_second = 100
+trials = 5
+baseline_samples = 3
+max_requests_per_tool = 300
+budget_ms = 30000
+max_body_bytes = 1048576
+anomaly_threshold = 0.55
+max_probes_per_run = 40
+oob_wait_ms = 3000
+
+[oob]
+http_bind = "0.0.0.0:8880"
+dns_bind = "0.0.0.0:5353"
+canary_domain = "oob.deadhand.local"
+advertised_host = "127.0.0.1"
+dns_port_53 = false
+hit_timeout_ms = 5000
+
+[race]
+mode = "h2"
+connections = 20
+trials = 10
+timeout_ms = 5000
+max_body_bytes = 65536
+
+[native_fuzz]
+enabled = false
+clang = "clang"
+asan = true
+exec_timeout_ms = 1000
+max_cpu_cores = 4
+max_memory_mb = 2048
+max_campaign_secs = 300
+
+[smt]
+enabled = false
+timeout_ms = 5000
+
+[ui]
+theme = "dark"
+
+[storage]
+data_dir = "deadhand-data"
