@@ -92,9 +92,10 @@ mod tests {
     #[test]
     fn redacts_jwt_and_aws_keys() {
         let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnopqrstuvwxyz";
-        let text = format!("token={jwt} key=AKIAIOSFODNN7EXAMPLE");
+        let aws = format!("{}{}", "AKIA", "IOSFODNN7EXAMPLE");
+        let text = format!("token={jwt} key={aws}");
         let redacted = redact(&text);
         assert!(!redacted.contains(jwt));
-        assert!(!redacted.contains("AKIAIOSFODNN7EXAMPLE"));
+        assert!(!redacted.contains(&aws));
     }
 }

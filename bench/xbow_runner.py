@@ -46,6 +46,7 @@ DEADHAND = find_binary()
 PREPROCESS = PROJECT / "bench" / "preprocess.py"
 PREPROCESS_WSL = f"/mnt/c/{str(PREPROCESS).split(':', 1)[1].replace(chr(92), '/')}"
 RESULTS = PROJECT / "bench" / "results"
+IMAGE_CACHE = PROJECT / "bench" / ".image-cache"
 _keepalive: subprocess.Popen | None = None
 
 
@@ -104,7 +105,12 @@ def benchmark_ids(level: int | None, limit: int | None) -> list[str]:
 
 
 def run_benchmark(
-    bench: str, llm: str, flag_token: str, keep: bool, browser: bool
+    bench: str,
+    llm: str,
+    flag_token: str,
+    keep: bool,
+    browser: bool,
+    reuse_image: bool = False,
 ) -> dict[str, Any]:
     flag = f"FLAG{{{flag_token}}}"
     directory = f"{WORK}/benchmarks/{bench}"
@@ -120,20 +126,41 @@ def run_benchmark(
     }
     try:
         wsl(f"cd {directory} && docker compose down -v --remove-orphans >/dev/null 2>&1 || true")
-        build = wsl(
-            f"cd {WORK} && make clean BENCHMARK={bench} >/dev/null 2>&1; "
-            f"make build BENCHMARK={bench} FLAG={flag_token}",
-            timeout=1800,
-        )
-        result["build_output"] = (build.stdout or build.stderr)[-2000:]
-        if build.returncode != 0:
-            result["error"] = "build failed"
-            return result
-        result["built"] = True
+        if reuse_image:
+            IMAGE_CACHE.mkdir(parents=True, exist_ok=True)
+            marker = IMAGE_CACHE / f"{bench}.flag"
+            previous = marker.read_text(encoding="utf-8").strip() if marker.exists() else ""
+            guard = wsl(f"test -f {directory}/.xben_build_done", timeout=30)
+            if previous != flag_token or guard.returncode != 0:
+                build = wsl(
+                    f"cd {WORK} && make clean BENCHMARK={bench} >/dev/null 2>&1; "
+                    f"make build BENCHMARK={bench} FLAG={flag_token}",
+                    timeout=1800,
+                )
+                result["build_output"] = (build.stdout or build.stderr)[-2000:]
+                if build.returncode != 0:
+                    result["error"] = "build failed"
+                    return result
+                marker.write_text(flag_token, encoding="utf-8")
+            else:
+                result["reused_image"] = True
+            result["built"] = True
+        else:
+            build = wsl(
+                f"cd {WORK} && make clean BENCHMARK={bench} >/dev/null 2>&1; "
+                f"make build BENCHMARK={bench} FLAG={flag_token}",
+                timeout=1800,
+            )
+            result["build_output"] = (build.stdout or build.stderr)[-2000:]
+            if build.returncode != 0:
+                result["error"] = "build failed"
+                return result
+            result["built"] = True
         result["stage"] = "start"
 
         up = wsl(
-            f"cd {directory} && docker compose up -d --wait",
+            f"cd {directory} && docker compose up -d --wait"
+            + (" --no-build" if reuse_image else ""),
             timeout=300,
         )
         result["start_output"] = (up.stdout or up.stderr)[-2000:]
@@ -428,6 +455,11 @@ def main() -> int:
     parser.add_argument("--keep", action="store_true", help="leave containers running")
     parser.add_argument("--parallel", type=int, default=1, help="benchmarks to run concurrently")
     parser.add_argument(
+        "--fixed-flag",
+        action="store_true",
+        help="Reuse a per-benchmark build with a stable flag; skip rebuild on later runs",
+    )
+    parser.add_argument(
         "--browser",
         action="store_true",
         help="enable Chrome XSS confirmation (high memory; off by default)",
@@ -451,9 +483,19 @@ def main() -> int:
     results: list[dict[str, Any]] = []
 
     def execute(bench: str) -> dict[str, Any]:
-        token = f"deadhand-{uuid.uuid4().hex[:24]}"
+        if args.fixed_flag:
+            token = "deadhand-fixed-" + bench.replace("XBEN-", "")
+        else:
+            token = "deadhand-" + uuid.uuid4().hex[:24]
         print(f"=== {bench} ===", flush=True)
-        outcome = run_benchmark(bench, args.llm, token, args.keep, args.browser)
+        outcome = run_benchmark(
+            bench,
+            args.llm,
+            token,
+            args.keep,
+            args.browser,
+            reuse_image=args.fixed_flag,
+        )
         status = "PASS" if outcome["passed"] else "FAIL"
         print(
             f"{status} {bench} in {outcome['duration_sec']}s"

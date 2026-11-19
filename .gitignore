@@ -7,6 +7,7 @@ deadhand-data/
 models/
 fixtures/**/target/
 bench/results/
+bench/.image-cache/
 bench/poc_*.py
 bench/tmp_jsfuck_input.js
 bench/__pycache__/
